@@ -1,0 +1,75 @@
+{% extends 'meeting/base.html' %}
+{% block content %}
+
+<div class="centered-form" style="width: 80%;">
+  <h2>Create Booking</h2>
+
+  {% if messages %}
+    <ul class="messages">
+      {% for message in messages %}
+        <li class="{{ message.tags }}">{{ message }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <form method="post" id="room-form" style="width: 100%; padding: 30px 40px;">
+    {% csrf_token %}
+    {% for field in form %}
+      <div class="form-row" id="row-{{ field.name }}">
+        {{ field.label_tag }}
+        {{ field }}
+        {% if field.errors %}
+          <div class="error">{{ field.errors }}</div>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    {% if form.non_field_errors %}
+      <div class="error">{{ form.non_field_errors }}</div>
+    {% endif %}
+  </form>
+
+  <!-- Buttons placed outside form -->
+  <div class="form-actions">
+    <button type="submit" form="room-form" class="btn-green">Save</button>
+    <a href="{% url 'booking-list' %}" class="btn-red">Cancel</a>
+  </div>
+</div>
+
+
+<!-- Optional JS to toggle recurrence end date -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const datetimeInputs = document.querySelectorAll('input[type="datetime-local"]');
+
+  datetimeInputs.forEach(function (input) {
+    let originalValue = '';
+
+    input.addEventListener('focus', function () {
+      originalValue = input.value;  // Save value on focus
+    });
+
+    input.addEventListener('blur', function () {
+      const current = new Date();
+      const sysMinute = String(current.getMinutes()).padStart(2, '0');
+
+      const value = input.value;
+      if (value) {
+        const [date, time] = value.split('T');
+        const [hour, minute] = time.split(':');
+
+        // Case: user picked date + hour, but didn't change minutes (browser filled system minute)
+        if (originalValue === '' || originalValue === `${date}T${hour}:${sysMinute}`) {
+          input.value = `${date}T${hour}:00`;
+        }
+      }
+    });
+  });
+});
+</script>
+
+
+
+
+
+{% endblock %} 
